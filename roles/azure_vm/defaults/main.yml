@@ -1,0 +1,16 @@
+---
+location: "canadacentral"
+resource_group: "rg-mini-projet"
+
+vm_name: "mini-vm"
+vm_size: "Standard_B1ms"
+vm_admin_username: "azureuser"
+vm_tag: "mini-projet"
+
+vnet_name: "vnet-mini"
+subnet_name: "subnet-mini"
+nic_name: "nic-mini"
+public_ip_name: "pip-mini"
+nsg_name: "nsg-mini"
+
+ssh_public_key: "~/.ssh/id_rsa.pub"

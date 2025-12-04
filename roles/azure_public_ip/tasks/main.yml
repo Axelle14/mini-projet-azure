@@ -1,0 +1,11 @@
+---
+- name: Create public IP
+  shell: >
+    az network public-ip create
+    --resource-group {{ resource_group }}
+    --name {{ public_ip_name }}
+    --location {{ location }}
+    --allocation-method Static
+    --sku Basic
+  register: pip_out
+  changed_when: "'Succeeded' in pip_out.stdout or 'Succeeded' in pip_out.stderr"

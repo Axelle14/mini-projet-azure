@@ -1,0 +1,47 @@
+---
+- name: Ensure resource group exists (for NSG)
+  shell: >
+    az group create
+    --name {{ resource_group }}
+    --location {{ location }}
+  register: rg_out
+  changed_when: "'Succeeded' in rg_out.stdout or 'Succeeded' in rg_out.stderr"
+
+- name: Create NSG
+  shell: >
+    az network nsg create
+    --resource-group {{ resource_group }}
+    --name {{ nsg_name }}
+    --location {{ location }}
+  register: nsg_out
+  changed_when: "'Succeeded' in nsg_out.stdout or 'Succeeded' in nsg_out.stderr"
+
+- name: Create NSG rule HTTP (80)
+  shell: >
+    az network nsg rule create
+    --resource-group {{ resource_group }}
+    --nsg-name {{ nsg_name }}
+    --name allow-http
+    --priority 100
+    --access Allow
+    --protocol Tcp
+    --direction Inbound
+    --source-address-prefixes '*'
+    --source-port-ranges '*'
+    --destination-port-ranges 80
+  ignore_errors: yes
+
+- name: Create NSG rule HTTPS (443)
+  shell: >
+    az network nsg rule create
+    --resource-group {{ resource_group }}
+    --nsg-name {{ nsg_name }}
+    --name allow-https
+    --priority 110
+    --access Allow
+    --protocol Tcp
+    --direction Inbound
+    --source-address-prefixes '*'
+    --source-port-ranges '*'
+    --destination-port-ranges 443
+  ignore_errors: yes

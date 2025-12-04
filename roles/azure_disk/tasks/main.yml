@@ -1,0 +1,20 @@
+---
+- name: Create managed data disk
+  shell: >
+    az disk create
+    --resource-group {{ resource_group }}
+    --name {{ data_disk_name }}
+    --size-gb {{ data_disk_size_gb }}
+    --sku Standard_LRS
+  register: disk_out
+  changed_when: "'Succeeded' in disk_out.stdout or 'Succeeded' in disk_out.stderr"
+
+- name: Attach data disk to VM
+  shell: >
+    az vm disk attach
+    --resource-group {{ resource_group }}
+    --vm-name {{ vm_name }}
+    --name {{ data_disk_name }}
+  register: attach_out
+  changed_when: "'Succeeded' in attach_out.stdout or 'Succeeded' in attach_out.stderr"
+  ignore_errors: yes   # in case disk already attached

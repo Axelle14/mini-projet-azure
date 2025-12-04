@@ -1,0 +1,47 @@
+---
+- name: Deploy Azure infra (VM, disk, public IP, NSG)
+  hosts: local
+  connection: local
+  gather_facts: false
+  vars:
+    ip_output_file: "./ip_vm.txt"
+  roles:
+    - azure_security
+    - azure_public_ip
+    - azure_vm
+    - azure_disk
+
+  tasks:
+    - name: Get public IP address using Azure CLI
+      shell: >
+        az network public-ip show
+        --resource-group {{ resource_group }}
+        --name {{ public_ip_name }}
+        --query ipAddress -o tsv
+      register: pip_info
+
+    - name: Save public IP to ip_vm.txt
+      copy:
+        dest: "{{ ip_output_file }}"
+        content: "{{ pip_info.stdout }}\n"
+
+    - name: Add VM dynamically to inventory
+      add_host:
+        name: "webvm"
+        ansible_host: "{{ pip_info.stdout }}"
+        ansible_user: "{{ vm_admin_username }}"
+        ansible_ssh_private_key_file: "~/.ssh/id_rsa"
+        groups: web
+
+- name: Configure VM and install nginx
+  hosts: web
+  become: true
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+
+    - name: Install nginx
+      apt:
+        name: nginx
+        state: present

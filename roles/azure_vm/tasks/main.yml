@@ -1,0 +1,45 @@
+---
+- name: Create resource group
+  shell: >
+    az group create
+    --name {{ resource_group }}
+    --location {{ location }}
+  register: rg_out
+  changed_when: "'Succeeded' in rg_out.stdout or 'Succeeded' in rg_out.stderr"
+
+- name: Create virtual network and subnet
+  shell: >
+    az network vnet create
+    --resource-group {{ resource_group }}
+    --name {{ vnet_name }}
+    --address-prefixes 10.0.0.0/16
+    --subnet-name {{ subnet_name }}
+    --subnet-prefix 10.0.1.0/24
+  register: vnet_out
+  changed_when: "'Succeeded' in vnet_out.stdout or 'Succeeded' in vnet_out.stderr"
+
+- name: Create NIC with NSG and public IP
+  shell: >
+    az network nic create
+    --resource-group {{ resource_group }}
+    --name {{ nic_name }}
+    --vnet-name {{ vnet_name }}
+    --subnet {{ subnet_name }}
+    --network-security-group {{ nsg_name }}
+    --public-ip-address {{ public_ip_name }}
+  register: nic_out
+  changed_when: "'Succeeded' in nic_out.stdout or 'Succeeded' in nic_out.stderr"
+
+- name: Create Ubuntu VM
+  shell: >
+    az vm create
+    --resource-group {{ resource_group }}
+    --name {{ vm_name }}
+    --nics {{ nic_name }}
+    --image UbuntuLTS
+    --size {{ vm_size }}
+    --admin-username {{ vm_admin_username }}
+    --ssh-key-values "$(cat {{ ssh_public_key | default('~/.ssh/id_rsa.pub') }})"
+    --tags project={{ vm_tag }}
+  register: vm_out
+  changed_when: "'Succeeded' in vm_out.stdout or 'Succeeded' in vm_out.stderr"
